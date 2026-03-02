@@ -10,15 +10,16 @@ class Consumer(threading.Thread):
     def run(self):
         while True:
             task = self.queue.get()  # блокируется, если очередь пустая
-            print(f"{self.name}  {type(task).__name__}", flush=True)
+            print(self.name, "got", type(task).__name__)
 
             try:
                 if isinstance(task, PoisonPill):
                     return
 
-                print(f"{self.name} start", flush=True)
+                print(f"{self.name} start")
                 task.execute()
-                print(f"{self.name} finish", flush=True)
+                print(f"{self.name} finish")
 
             finally:
                 self.queue.task_done()
+

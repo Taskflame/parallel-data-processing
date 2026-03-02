@@ -20,27 +20,26 @@ def parse_args():
 def main():
     args = parse_args()
 
-    if args.threads <= 0 or args.queue <= 0 or args.task <= 0:
-        raise ValueError("threads/queue/task must be > 0")
-
-    print("open input", flush=True)
+    print("open input")
     input_image = Image.open(args.input).convert("RGB")
     w, h = input_image.size
 
-    print("make output", flush=True)
+    print("make output")
     output_image = Image.new("RGB", (w, h))
 
-    print("make queue", flush=True)
+    print("make queue")
     q = Queue(maxsize=args.queue)
 
-    print("start consumers", flush=True)
+    print("start consumers")
     consumers = [Consumer(q) for _ in range(args.threads)]
-    for i, c in enumerate(consumers, 1):
-        c.name = f"consumer-{i}"
-        print("start", c.name, flush=True)
+
+    for i in range(len(consumers)):
+        c = consumers[i]
+        c.name = "consumer-" + str(i + 1)
+        print("start", c.name)
         c.start()
 
-    print("start producer", flush=True)
+    print("start producer")
     producer = Producer(
         queue=q,
         input_pixels=input_image.load(),
@@ -54,20 +53,20 @@ def main():
     producer.name = "producer"
     producer.start()
 
-    print("wait producer", flush=True)
+    print("wait producer")
     producer.join()
 
-    print("wait queue", flush=True)
+    print("wait queue")
     q.join()
 
-    print("wait consumers", flush=True)
+    print("wait consumers")
     for c in consumers:
         c.join()
 
-    print("save output", flush=True)
+    print("save output")
     output_image.save(args.output)
 
-    print("done", flush=True)
+    print("done")
 
 
 if __name__ == "__main__":

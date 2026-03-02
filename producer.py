@@ -28,7 +28,7 @@ class Producer(threading.Thread):
         self.mode = mode
 
     def run(self):
-        print("prosucer started", flush=True)
+        print("prosucer started")
 
         for y_start in range(0, self.height, self.chunk_size):
             y_end = min(y_start + self.chunk_size, self.height)
@@ -44,9 +44,9 @@ class Producer(threading.Thread):
             )
 
             self.queue.put(task)
-            print(f"producer add task: rows {y_start}-{y_end - 1}", flush=True)
+            print("producer add task: rows", y_start, "-", y_end - 1)
 
         for i in range(self.consumers_count):
             self.queue.put(PoisonPill())
-            print(f"producer add poisonpill {i + 1} from {self.consumers_count}", flush=True)
-        print("prosucer finished", flush=True)
+            print("producer add poisonpill", i + 1, "from", self.consumers_count)
+        print("prosucer finished")
